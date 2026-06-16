@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package replication;
+
+option go_package = "url-shortener/grpc";
+
+// Replicator service coordinates synchronization of shortened URLs
+// and cluster state health checks across distributed nodes.
+service Replicator {
+    // ReplicateURL copies a shortened URL map entry to a peer node.
+    rpc ReplicateURL (ReplicateRequest) returns (ReplicateResponse);
+
+    // Ping reports current node status for cluster leader election.
+    rpc Ping (PingRequest) returns (PingResponse);
+}
+
+message ReplicateRequest {
+    string short_id = 1;
+    string original_url = 2;
+}
+
+message ReplicateResponse {
+    bool success = 1;
+}
+
+message PingRequest {
+    int32 node_id = 1;
+    string role = 2;
+}
+
+message PingResponse {
+    int32 node_id = 1;
+    string role = 2;
+    bool success = 3;
+}
